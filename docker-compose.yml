@@ -1,0 +1,35 @@
+services: 
+  backend:
+    build:
+      context: ./darky-backend
+      dockerfile: Dockerfile.prod
+    container_name: darky-backend
+    expose:
+      - "3000"
+    hostname: backend
+    restart: unless-stopped
+  frontend:
+    build:
+      context: ./darky-frontend
+      dockerfile: Dockerfile.prod
+    container_name: darky-frontend
+    hostname: frontend 
+    expose: 
+      - "8080"
+    depends_on:
+      - backend 
+    restart: unless-stopped
+  nginx:
+    image: nginx:alpine
+    container_name: darky-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped
+      
